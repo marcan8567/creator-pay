@@ -49,8 +49,8 @@ p { margin: 0; }
 .error { color: var(--error); font-size: 0.9rem; }
 .warn { color: var(--warn); font-size: 0.9rem; }
 
-input, textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; width: 100%; }
-input:focus, textarea:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+input, textarea, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; width: 100%; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
 
 .btn { font: inherit; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 10px 16px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -69,3 +69,10 @@ input:focus, textarea:focus { outline: 2px solid var(--primary); outline-offset:
 
 .link-box { display: block; word-break: break-all; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px dashed var(--border); font-size: 0.85rem; }
 .avatar { width: 72px; height: 72px; border-radius: 50%; background: var(--primary); color: var(--primary-text); display: grid; place-items: center; font-size: 2rem; font-weight: 800; }
+
+/* SODAX option */
+.grow { flex: 1 1 160px; }
+.quote { padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); }
+.quote-row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.quote-row > :last-child { text-align: right; }
+.route { color: var(--muted); padding-top: 6px; border-top: 1px dashed var(--border); }

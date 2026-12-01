@@ -71,23 +71,72 @@ creators prove they own the wallet by signing a message.)
 ```
 src/
   app/                 pages (home page, [slug] payment page)
-  components/          ConnectButton, CreateLink, PayPanel
+  components/          ConnectButton, CreateLink, PayPanel, SodaxPanel
   config/
     chain.ts           which network (Base Sepolia) + explorer links
     tokens.ts          accepted tokens (USDC, ETH) and preset amounts
     creators.ts        list of /slug creators
+    sodax.ts           SODAX on/off switch, chains, receive tokens, fee settings
   lib/
     payments/
       types.ts         the "PaymentRoute" interface
-      direct.ts        today's route: direct transfer on Base
+      direct.ts        direct transfer on Base (testnet)
       index.ts         picks a route for each payment
+      sodax/           "any token, any chain" via SODAX (mainnet, optional)
     wagmi.ts           wallet connection setup
 ```
 
-**Adding SODAX later:** "pay with any token on any chain" becomes a new file
-`src/lib/payments/sodax.ts` that implements the same `PaymentRoute` interface and is
-added to the list in `src/lib/payments/index.ts`. The pay page stays the same.
-The rule stays the same too: the supporter signs, and funds end up in the creator's wallet.
+**SODAX** ("pay with any token on any chain") lives in `src/lib/payments/sodax/` and
+`src/components/SodaxPanel.tsx`. See the next section.
+
+## Pay with any token on any chain (SODAX, optional)
+
+With this switched on, the payment page gets a second tab, **"Any token, any chain"**.
+A supporter can pay with e.g. USDT on Arbitrum or ETH on Optimism, and the creator receives
+**USDC on Base** (or EURC, ETH or cbBTC, which the creator picks when making the link).
+
+How a payment works:
+
+1. The supporter picks a network, a token and an amount.
+2. The page asks SODAX for a price and shows, **before anything is signed**: what the creator
+   receives, the guaranteed minimum (1% price buffer), the SODAX protocol fee (0.01 to 0.1%),
+   the integrator fee if you turned it on, and the route (e.g. `USDT on Arbitrum → SODAX swap → USDC on Base → creator`).
+3. The supporter's wallet signs up to two transactions: a one-time token approval and the payment.
+4. SODAX swaps and delivers straight to the creator's wallet. The page tracks this and shows "Thank you" when delivered.
+
+Still non-custodial: the supporter signs, SODAX's contracts and solvers move the funds, and the
+creator's address is written into the signed payment as the recipient. CreatorPay never holds funds or keys.
+If a swap can't be filled (e.g. the price moved too much), the funds stay in SODAX's contract under the
+supporter's control (they can cancel the payment to get them back), never with us.
+
+### Important: SODAX is mainnet only
+
+SODAX has **no testnet**. This option moves **real money**, so it is **off by default**.
+The direct "USDC / ETH on Base" tab keeps working on Base Sepolia testnet as before.
+
+Safest way to test:
+
+1. Run it **on your own computer** first (not on the public Vercel site): in `.env.local` set
+   `NEXT_PUBLIC_SODAX_ENABLED=true`, then `npm run dev`.
+2. You can look at prices without spending anything: quotes are free and nothing is signed until you press Pay.
+3. For a real test, use a **fresh wallet with only a few euros** in it (e.g. 2–3 USDC on Arbitrum plus a
+   little ETH for gas), and make the creator link point to **another wallet of your own**.
+4. Pay, check the "Thank you" screen, and confirm on BaseScan that the creator wallet received the token.
+5. Only after that, consider setting the same variable on Vercel.
+
+The creator receives on **Base mainnet at the same address**. That's fine for normal wallets
+(MetaMask, Rabby, Coinbase Wallet). Don't use a smart-contract wallet (like a Safe) that only exists on another network.
+
+### Integrator fee (off by default)
+
+SODAX lets an app add a small fee to each swap. This could become CreatorPay's revenue.
+It's **off** unless you set both `NEXT_PUBLIC_SODAX_PARTNER_FEE_ADDRESS` and
+`NEXT_PUBLIC_SODAX_PARTNER_FEE_BPS` (50 = 0.5%, capped at 1%). When on, the fee is shown to the supporter
+before they sign. SODAX credits it to that address on Sonic (its hub chain); you claim it there later.
+The app never touches it.
+
+**Before turning it on:** charging a fee on crypto swaps can change your legal situation in the EU (MiCA).
+Get a short opinion from a lawyer or your local regulator (BaFin in Germany) first.
 
 ## Optional: your own RPC
 

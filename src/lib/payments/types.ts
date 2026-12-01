@@ -16,8 +16,9 @@ export type PaymentRequest = {
  * Today there is only `direct`: the supporter's wallet sends the token
  * straight to the creator's wallet on Base.
  *
- * Later a `sodax` route can be added for "pay with any token on any chain":
- * it would implement this same interface, so the pay page doesn't change.
+ * "Pay with any token on any chain" lives in `./sodax/`. It needs more than this
+ * interface offers (a quote to show before signing, an approval step, delivery
+ * tracking), so it has its own small API and its own panel (SodaxPanel).
  * Every route must keep the golden rule: funds go supporter -> creator,
  * signed by the supporter. This app never holds funds or keys.
  */

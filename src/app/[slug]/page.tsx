@@ -3,11 +3,12 @@ import { notFound } from "next/navigation";
 import { PayPanel } from "@/components/PayPanel";
 import { addressUrl } from "@/config/chain";
 import { findCreator } from "@/config/creators";
+import { parseReceiveToken } from "@/config/sodax";
 import { shortAddress, toAddress } from "@/lib/links";
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ name?: string; bio?: string }>;
+  searchParams: Promise<{ name?: string; bio?: string; receive?: string }>;
 };
 
 /** A page is either a registered slug (/anna) or a raw address (/0xabc…?name=Anna). */
@@ -15,7 +16,7 @@ async function resolve({ params, searchParams }: Props) {
   const { slug } = await params;
   const sp = await searchParams;
   const creator = findCreator(slug);
-  if (creator) return creator;
+  if (creator) return { ...creator, receive: parseReceiveToken(creator.receive) };
 
   const address = toAddress(slug);
   if (!address) return null;
@@ -23,6 +24,7 @@ async function resolve({ params, searchParams }: Props) {
     address,
     name: sp.name?.slice(0, 60) || shortAddress(address),
     bio: sp.bio?.slice(0, 200),
+    receive: parseReceiveToken(sp.receive),
   };
 }
 
@@ -45,7 +47,7 @@ export default async function CreatorPage(props: Props) {
           Pays to {shortAddress(creator.address)} ↗
         </a>
       </section>
-      <PayPanel to={creator.address} name={creator.name} />
+      <PayPanel to={creator.address} name={creator.name} receive={creator.receive} />
     </div>
   );
 }

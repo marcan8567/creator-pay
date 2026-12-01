@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAccount } from "wagmi";
+import { RECEIVE_TOKENS, SODAX_ENABLED, type ReceiveToken } from "@/config/sodax";
 import { buildPayLink } from "@/lib/links";
 import { ConnectButton } from "./ConnectButton";
 
@@ -9,12 +10,13 @@ export function CreateLink() {
   const { address, isConnected } = useAccount();
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
+  const [receive, setReceive] = useState<ReceiveToken>("USDC");
   const [origin, setOrigin] = useState("");
   const [copied, setCopied] = useState(false);
 
   useEffect(() => setOrigin(window.location.origin), []);
 
-  const link = address && origin ? buildPayLink(origin, address, name, bio) : "";
+  const link = address && origin ? buildPayLink(origin, address, name, bio, SODAX_ENABLED ? receive : undefined) : "";
 
   async function copy() {
     await navigator.clipboard.writeText(link);
@@ -47,6 +49,20 @@ export function CreateLink() {
               rows={2}
             />
           </label>
+          {SODAX_ENABLED && (
+            <label className="stack-sm">
+              <span>When supporters pay with another token or chain, you receive</span>
+              <select value={receive} onChange={(e) => setReceive(e.target.value as ReceiveToken)}>
+                {RECEIVE_TOKENS.map((t) => (
+                  <option key={t} value={t}>{t} on Base</option>
+                ))}
+              </select>
+              <span className="muted small">
+                Converted by SODAX and sent to this same wallet address on Base mainnet. Use a normal wallet
+                (like MetaMask), not a smart-contract wallet that only exists on one network.
+              </span>
+            </label>
+          )}
           <div className="stack-sm">
             <span>Your link</span>
             <code className="link-box">{link}</code>

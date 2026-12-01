@@ -3,7 +3,7 @@ import type { PaymentRequest, PaymentRoute } from "./types";
 
 export type { PaymentRequest, PaymentRoute } from "./types";
 
-/** Routes in order of preference. A SODAX route would be added here later. */
+/** Routes in order of preference. (SODAX payments live in ./sodax, see types.ts.) */
 const ROUTES: PaymentRoute[] = [directRoute];
 
 export function pickRoute(req: PaymentRequest): PaymentRoute {

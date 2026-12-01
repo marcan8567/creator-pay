@@ -8,7 +8,9 @@ import { erc20Abi } from "viem";
 import { CHAIN, txUrl } from "@/config/chain";
 import { TOKENS, type TokenSymbol } from "@/config/tokens";
 import { pickRoute } from "@/lib/payments";
+import { SODAX_ENABLED, type ReceiveToken } from "@/config/sodax";
 import { ConnectButton } from "./ConnectButton";
+import { SodaxPanel } from "./SodaxPanel";
 
 type Status =
   | { kind: "idle" }
@@ -17,7 +19,7 @@ type Status =
   | { kind: "done"; hash: Hash }
   | { kind: "error"; message: string };
 
-export function PayPanel({ to, name }: { to: Address; name: string }) {
+function DirectPanel({ to, name }: { to: Address; name: string }) {
   const config = useConfig();
   const { address, isConnected, chainId } = useAccount();
   const { switchChainAsync } = useSwitchChain();
@@ -71,7 +73,7 @@ export function PayPanel({ to, name }: { to: Address; name: string }) {
 
   if (status.kind === "done") {
     return (
-      <section className="card stack center">
+      <div className="stack center">
         <div className="big">🎉</div>
         <h2>Thank you!</h2>
         <p>
@@ -79,14 +81,12 @@ export function PayPanel({ to, name }: { to: Address; name: string }) {
         </p>
         <a href={txUrl(status.hash)} target="_blank" rel="noreferrer">View transaction on BaseScan ↗</a>
         <button className="btn btn-ghost" onClick={() => setStatus({ kind: "idle" })}>Send another</button>
-      </section>
+      </div>
     );
   }
 
   return (
-    <section className="card stack">
-      <h2>Support {name}</h2>
-
+    <div className="stack">
       <div className="tabs">
         {(Object.keys(TOKENS) as TokenSymbol[]).map((s) => (
           <button key={s} className={s === token ? "tab active" : "tab"} onClick={() => setToken(s)} disabled={busy}>
@@ -137,6 +137,36 @@ export function PayPanel({ to, name }: { to: Address; name: string }) {
         </p>
       )}
       {status.kind === "error" && <p className="error">{status.message}</p>}
+    </div>
+  );
+}
+
+/**
+ * Two ways to pay:
+ *  - "On Base": direct transfer of USDC/ETH on Base Sepolia (testnet).
+ *  - "Any token": via SODAX, any supported token on any supported chain (mainnet, real money).
+ *    Only shown when NEXT_PUBLIC_SODAX_ENABLED=true.
+ */
+export function PayPanel({ to, name, receive }: { to: Address; name: string; receive: ReceiveToken }) {
+  const [mode, setMode] = useState<"base" | "any">("base");
+  return (
+    <section className="card stack">
+      <h2>Support {name}</h2>
+      {SODAX_ENABLED && (
+        <div className="tabs">
+          <button className={mode === "base" ? "tab active" : "tab"} onClick={() => setMode("base")}>
+            USDC / ETH on Base (testnet)
+          </button>
+          <button className={mode === "any" ? "tab active" : "tab"} onClick={() => setMode("any")}>
+            Any token, any chain
+          </button>
+        </div>
+      )}
+      {SODAX_ENABLED && mode === "any" ? (
+        <SodaxPanel to={to} name={name} receive={receive} />
+      ) : (
+        <DirectPanel to={to} name={name} />
+      )}
     </section>
   );
 }
