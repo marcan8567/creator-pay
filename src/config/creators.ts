@@ -7,6 +7,8 @@ export type Creator = {
   /** The wallet that receives payments. Payments go straight here. */
   address: Address;
   bio?: string;
+  /** Token to receive on Base when supporters pay with SODAX ("USDC" if not set). */
+  receive?: string;
 };
 
 /**

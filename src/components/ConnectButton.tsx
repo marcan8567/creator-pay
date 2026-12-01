@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
+import type { ChainId } from "@/lib/wagmi";
 import { CHAIN } from "@/config/chain";
 import { shortAddress } from "@/lib/links";
 
-export function ConnectButton() {
+/** `chain`: the network this screen needs (default: Base Sepolia). */
+export function ConnectButton({ chain = CHAIN }: { chain?: { id: number; name: string } }) {
+  const target = chain.id as ChainId;
   const { address, isConnected, chainId } = useAccount();
   const { connect, connectors, isPending, error } = useConnect();
   const { disconnect } = useDisconnect();
@@ -23,7 +26,7 @@ export function ConnectButton() {
         <button
           className="btn"
           disabled={isPending || !connector}
-          onClick={() => connector && connect({ connector, chainId: CHAIN.id })}
+          onClick={() => connector && connect({ connector, chainId: target })}
         >
           {isPending ? "Check your wallet…" : "Connect wallet"}
         </button>
@@ -41,9 +44,9 @@ export function ConnectButton() {
   return (
     <div className="row">
       <span className="pill" title={address}>{shortAddress(address!)}</span>
-      {chainId !== CHAIN.id && (
-        <button className="btn btn-warn" disabled={switching} onClick={() => switchChain({ chainId: CHAIN.id })}>
-          Switch to {CHAIN.name}
+      {chainId !== target && (
+        <button className="btn btn-warn" disabled={switching} onClick={() => switchChain({ chainId: target })}>
+          Switch to {chain.name}
         </button>
       )}
       <button className="btn btn-ghost" onClick={() => disconnect()}>Disconnect</button>
