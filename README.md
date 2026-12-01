@@ -45,8 +45,8 @@ To stop the app, go back to the terminal and press `Ctrl + C`.
 
 To try a payment you need test tokens on **Base Sepolia**:
 
-- **Test ETH** (also needed to pay the tiny network fee): use a Base Sepolia faucet, for example
-  the one listed at <https://docs.base.org/base-chain/tools/network-faucets>.
+- **Test ETH** (also needed to pay the tiny network fee): use a Base Sepolia faucet. The Base docs
+  (<https://docs.base.org>, search "faucet") list several free ones, e.g. the Coinbase Developer Platform faucet.
 - **Test USDC**: <https://faucet.circle.com> (choose "Base Sepolia").
 
 The app asks your wallet to switch to Base Sepolia automatically. If your wallet doesn't
